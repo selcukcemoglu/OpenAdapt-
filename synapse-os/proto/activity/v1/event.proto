@@ -1,0 +1,80 @@
+// Activity events are the raw and enriched units of observation.
+// They are the input to every higher layer in Synapse OS.
+syntax = "proto3";
+
+package activity.v1;
+
+// Where the event was captured from.
+enum Source {
+  SOURCE_UNSPECIFIED = 0;
+  SOURCE_EBPF_SYSCALL = 1;
+  SOURCE_EBPF_FILE = 2;
+  SOURCE_EBPF_NET = 3;
+  SOURCE_EBPF_PROC = 4;
+  SOURCE_WAYLAND = 5;
+  SOURCE_X11 = 6;
+  SOURCE_SHELL = 7;
+  SOURCE_CLIPBOARD = 8;
+}
+
+// Coarse category, used by retention policy and the dashboard.
+enum Category {
+  CATEGORY_UNSPECIFIED = 0;
+  CATEGORY_FILE = 1;
+  CATEGORY_NETWORK = 2;
+  CATEGORY_GUI = 3;
+  CATEGORY_PROCESS = 4;
+  CATEGORY_INPUT = 5;
+}
+
+// Verb. Open-ended enough that new sensors can mint values; consumers
+// should treat unknown values as ACTION_OTHER.
+enum Action {
+  ACTION_UNSPECIFIED = 0;
+  ACTION_OPEN = 1;
+  ACTION_READ = 2;
+  ACTION_WRITE = 3;
+  ACTION_RENAME = 4;
+  ACTION_DELETE = 5;
+  ACTION_EXEC = 6;
+  ACTION_EXIT = 7;
+  ACTION_FOCUS = 8;
+  ACTION_COPY = 9;
+  ACTION_PASTE = 10;
+  ACTION_CONNECT = 11;
+  ACTION_OTHER = 99;
+}
+
+// Set by the DLP/redaction step. Drives retention and what the
+// dashboard is allowed to render.
+enum Sensitivity {
+  SENSITIVITY_UNSPECIFIED = 0;
+  SENSITIVITY_PUBLIC = 1;
+  SENSITIVITY_INTERNAL = 2;
+  SENSITIVITY_PRIVATE = 3;
+  SENSITIVITY_SECRET = 4;  // redacted at capture; never stored raw
+}
+
+// Raw event off the sensors. `app_id` is empty until enrichment.
+message ActivityEvent {
+  string event_id = 1;        // ULID
+  int64 ts_ns = 2;            // monotonic + wall, captured at source
+  Source source = 3;
+  uint32 pid = 4;
+  uint32 uid = 5;
+  string app_id = 6;          // resolved during enrichment
+  Category category = 7;
+  Action action = 8;
+  map<string, string> attrs = 9;  // path, window_title (redacted), bytes...
+  Sensitivity sensitivity = 10;
+}
+
+// Output of the enricher: same shape, but with resolved fields and any
+// inferred relationships. Kept separate so consumers can tell raw from
+// enriched events at the type level.
+message EnrichedEvent {
+  ActivityEvent base = 1;
+  string app_id = 2;          // canonical app id (overrides base.app_id)
+  string parent_event_id = 3; // optional linkage (e.g. spawn -> exec)
+  repeated string tags = 4;   // e.g. "category:invoice", "vendor:acme"
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "synapse-miner"
+version = "0.0.0"
+description = "Pattern miner: episode segmentation, sequence mining, intent clustering, behavior-graph updates."
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    # Sequence mining: PrefixSpan / SPADE / GSP — light pure-Python while scaffolding.
+    "numpy>=1.26",
+    # Clustering for intent grouping.
+    "hdbscan>=0.8.33; python_version < '3.13'",
+    # Embedded SQLite is the store; we use the stdlib sqlite3.
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["synapse_miner"]
+
+[tool.ruff]
+line-length = 100

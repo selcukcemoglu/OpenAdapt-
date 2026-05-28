@@ -1,0 +1,48 @@
+// Execution contract between the orchestrator and the sandbox executor.
+// Every execution produces an immutable ExecutionRecord written to the
+// audit log.
+syntax = "proto3";
+
+package exec.v1;
+
+import "agent/v1/manifest.proto";
+
+message ExecutionRequest {
+  string request_id = 1;
+  string approval_id = 2;            // must reference a current Approval
+  agent.v1.AgentManifest manifest = 3;
+  bytes context_json = 4;            // read-only Context handed to the agent
+  string trigger_event_id = 5;       // what fired this run
+}
+
+message Diff {
+  string path = 1;
+  enum Op {
+    OP_UNSPECIFIED = 0;
+    OP_CREATE = 1;
+    OP_MODIFY = 2;
+    OP_DELETE = 3;
+    OP_RENAME = 4;
+  }
+  Op op = 2;
+  string from = 3;                   // for renames
+}
+
+message ResourceUsage {
+  uint64 cpu_ms = 1;
+  uint64 mem_peak_mb = 2;
+  uint64 io_mb = 3;
+  uint64 wall_ms = 4;
+}
+
+message ExecutionRecord {
+  string record_id = 1;
+  string request_id = 2;
+  int64 started_ns = 3;
+  int64 finished_ns = 4;
+  int32 exit_code = 5;
+  repeated Diff diffs = 6;
+  ResourceUsage usage = 7;
+  bytes result_json = 8;             // structured Result from the agent
+  string error = 9;                  // empty on success
+}

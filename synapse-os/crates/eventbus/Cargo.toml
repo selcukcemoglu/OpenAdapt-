@@ -1,0 +1,17 @@
+[package]
+name = "eventbus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Embedded NATS JetStream bus + topic taxonomy for Synapse OS."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+# Pulled in once we wire the embedded server / async client.
+# async-nats = "0.37"
+
+[lib]
+path = "src/lib.rs"

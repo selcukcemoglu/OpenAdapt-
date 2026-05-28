@@ -1,0 +1,15 @@
+# Model manifest. The runtime fetches these by hash on first start and
+# pins them into the Nix store. Edit a hash -> the Nix closure changes,
+# which is exactly the reproducibility property we want.
+
+[[models]]
+name = "qwen2.5-coder-7b-q4km"
+url = "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF"
+sha256 = "TBD"
+role = "generate"
+
+[[models]]
+name = "bge-small-en-v1.5"
+url = "https://huggingface.co/BAAI/bge-small-en-v1.5"
+sha256 = "TBD"
+role = "embed"

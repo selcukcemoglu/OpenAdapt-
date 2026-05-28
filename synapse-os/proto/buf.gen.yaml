@@ -1,0 +1,12 @@
+version: v2
+plugins:
+  # Rust bindings consumed by crates/synapse-common.
+  - remote: buf.build/community/neoeinstein-prost
+    out: ../crates/synapse-common/src/gen
+    opt:
+      - bytes=.
+  - remote: buf.build/community/neoeinstein-tonic
+    out: ../crates/synapse-common/src/gen
+  # Python bindings consumed by services/.
+  - remote: buf.build/protocolbuffers/python
+    out: ../services/_proto_gen

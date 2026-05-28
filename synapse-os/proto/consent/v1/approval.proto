@@ -1,0 +1,36 @@
+// Consent objects. An Approval is the only thing that lets an agent run,
+// and it is cryptographically bound to the exact manifest hash. Mutating
+// the manifest, scope, or triggers invalidates it.
+syntax = "proto3";
+
+package consent.v1;
+
+import "agent/v1/manifest.proto";
+
+// What the synthesizer asks the user to review.
+message ConsentRequest {
+  string request_id = 1;
+  agent.v1.AgentDraft draft = 2;
+  string rationale = 3;              // plain-language "why this agent"
+  string dry_run_diff = 4;           // exactly what would change
+}
+
+// The signed, binding artifact. `signature` covers
+// (agent_manifest_hash || approved_scope || approved_triggers).
+message Approval {
+  string approval_id = 1;
+  string agent_manifest_hash = 2;
+  agent.v1.Scope approved_scope = 3;          // may be narrower than requested
+  repeated agent.v1.Trigger approved_triggers = 4;
+  int64 ts_ns = 5;
+  bytes signature = 6;
+  string user_note = 7;
+}
+
+// Issued by an agent during execution when it needs scope it doesn't
+// have. Routed back through the consent UI — never auto-granted.
+message EscalationRequest {
+  string approval_id = 1;            // the current approval being escalated
+  string reason = 2;
+  agent.v1.Scope requested_scope = 3;
+}

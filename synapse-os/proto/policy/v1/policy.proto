@@ -1,0 +1,32 @@
+// Policy input/decision contract. The decision points are:
+//   - observation:  may we capture this event?
+//   - synthesis:    is this candidate eligible for agent generation?
+//   - execution:    may this agent run, now, with these resources?
+syntax = "proto3";
+
+package policy.v1;
+
+import "activity/v1/event.proto";
+import "mining/v1/candidate.proto";
+import "agent/v1/manifest.proto";
+
+enum DecisionKind {
+  DECISION_KIND_UNSPECIFIED = 0;
+  DECISION_KIND_OBSERVATION = 1;
+  DECISION_KIND_SYNTHESIS = 2;
+  DECISION_KIND_EXECUTION = 3;
+}
+
+message PolicyInput {
+  DecisionKind kind = 1;
+  // Exactly one of these is set, matching `kind`.
+  activity.v1.ActivityEvent event = 2;
+  mining.v1.TaskCandidate candidate = 3;
+  agent.v1.AgentManifest manifest = 4;
+}
+
+message Decision {
+  bool allow = 1;
+  string reason = 2;                 // human-readable for the audit log
+  repeated string violated_rules = 3;
+}
