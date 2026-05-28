@@ -1,0 +1,17 @@
+[package]
+name = "orchestrator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Agent lifecycle + trigger engine (timer / inotify / process-spawn / semantic)."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+
+[[bin]]
+name = "synapse-orchestrator"
+path = "src/main.rs"

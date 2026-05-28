@@ -1,0 +1,74 @@
+// AgentManifest is the content-addressed declaration of a synthesized
+// agent. The agent_id is the hash of (code + manifest), so any mutation
+// produces a new id — which invalidates prior approvals (see consent.v1).
+syntax = "proto3";
+
+package agent.v1;
+
+// Generation target.
+enum Form {
+  FORM_UNSPECIFIED = 0;
+  FORM_SHELL = 1;
+  FORM_PYTHON = 2;
+  FORM_LANGGRAPH = 3;  // Phase 2+
+}
+
+// Drives sandbox selection (see crates/executor).
+enum RiskTier {
+  RISK_TIER_UNSPECIFIED = 0;
+  RISK_TIER_TRIVIAL = 1;   // bubblewrap + seccomp
+  RISK_TIER_STANDARD = 2;  // gVisor
+  RISK_TIER_HIGH = 3;      // gVisor + extra restrictions, may require step-up consent
+}
+
+// Declared filesystem/network/env scope. Default-deny semantics: an
+// agent gets exactly what is listed and nothing else.
+message Scope {
+  repeated string fs_read = 1;
+  repeated string fs_write = 2;
+  repeated string env_vars = 3;
+  repeated string allowed_hosts = 4;  // routed through logging broker only
+}
+
+// What fires the agent.
+message Trigger {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_TIMER = 1;       // cron-like schedule
+    KIND_INOTIFY = 2;     // path / pattern
+    KIND_PROCESS = 3;     // process spawn (eBPF)
+    KIND_SEMANTIC = 4;    // embedding match against live activity
+  }
+  Kind kind = 1;
+  map<string, string> params = 2;
+}
+
+// Resource ceilings enforced by cgroups v2 and a wall-clock killer.
+message ResourceBudget {
+  uint64 cpu_ms = 1;
+  uint64 mem_mb = 2;
+  uint64 io_mb = 3;
+  uint64 wall_s = 4;
+}
+
+message AgentManifest {
+  string agent_id = 1;        // hash(code + manifest)
+  string name = 2;
+  string semver = 3;
+  Form form = 4;
+  string entrypoint = 5;
+  RiskTier risk_tier = 6;
+  Scope scope = 7;
+  repeated Trigger triggers = 8;
+  ResourceBudget budget = 9;
+  string provenance_candidate_id = 10;  // mining.v1.TaskCandidate.candidate_id
+}
+
+// A draft from the synthesizer, before consent. Carries the manifest
+// plus the generated source and any analysis findings.
+message AgentDraft {
+  AgentManifest manifest = 1;
+  bytes source = 2;                       // raw code (form-specific)
+  repeated string static_findings = 3;    // semgrep/bandit notes
+  string dry_run_report = 4;              // human-readable preview
+}

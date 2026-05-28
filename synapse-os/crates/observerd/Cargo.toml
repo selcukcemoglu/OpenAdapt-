@@ -1,0 +1,20 @@
+[package]
+name = "observerd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Privileged eBPF loader daemon (CAP_BPF + CAP_PERFMON). Loads probes, forwards events to the bus, does nothing else."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+# eBPF runtime — pulled in once we wire the BPF programs in bpf/.
+# aya = "0.13"
+# aya-log = "0.2"
+
+[[bin]]
+name = "synapse-observerd"
+path = "src/main.rs"

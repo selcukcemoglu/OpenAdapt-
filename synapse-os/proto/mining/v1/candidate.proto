@@ -1,0 +1,41 @@
+// TaskCandidate is the output of the miner: a recurring, generalized
+// action sequence with provenance back to the events that justify it.
+syntax = "proto3";
+
+package mining.v1;
+
+// One step in the recurring sequence. Fields may be generalized
+// (e.g. a path becomes a glob); the original events are linked via
+// example_event_ids on the candidate.
+message ActionStep {
+  string action = 1;          // verb (e.g. "rename", "move")
+  string target_pattern = 2;  // generalized target (glob, regex, or symbolic)
+  map<string, string> attrs = 3;
+}
+
+// When the candidate tends to fire — used by triggers and policy.
+message ContextPredicate {
+  repeated string apps = 1;
+  repeated string dirs = 2;
+  string time_window = 3;     // cron-like or "workday-morning"
+}
+
+message TaskCandidate {
+  string candidate_id = 1;
+  repeated ActionStep steps = 2;
+  float support = 3;          // occurrences / window
+  float confidence = 4;       // sequence reliability [0..1]
+  float est_time_saved_s = 5; // per execution
+  ContextPredicate context = 6;
+  repeated string example_event_ids = 7;  // provenance back to the store
+}
+
+// An edge in the behavior graph: action → context → outcome.
+// Stored in the graph schema; ids reference rows in the event log.
+message BehaviorEdge {
+  string from_action_id = 1;
+  string to_action_id = 2;
+  string context_id = 3;
+  string outcome = 4;         // SUCCESS, USER_CORRECTED, ABANDONED
+  float weight = 5;           // reinforced by feedback
+}

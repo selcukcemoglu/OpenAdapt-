@@ -1,0 +1,17 @@
+[package]
+name = "sensor-clipboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Watches clipboard changes via wl-clipboard/portal and emits redacted ActivityEvents."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+
+[[bin]]
+name = "synapse-sensor-clipboard"
+path = "src/main.rs"

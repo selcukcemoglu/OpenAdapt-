@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/synapse-common",
+    "crates/observerd",
+    "crates/sensor-shell",
+    "crates/sensor-clipboard",
+    "crates/compositor-tap",
+    "crates/eventbus",
+    "crates/enricher",
+    "crates/store",
+    "crates/orchestrator",
+    "crates/executor",
+    "crates/policyd",
+    "crates/synapse-cli",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.78"
+license = "Apache-2.0"
+repository = "https://github.com/synapse-os/synapse-os"
+authors = ["Synapse OS contributors"]
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+futures = "0.3"
+
+# Error / tracing
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+prost = "0.13"
+prost-types = "0.13"
+tonic = "0.12"
+
+# IDs / time
+ulid = "1"
+time = { version = "0.3", features = ["serde", "macros"] }
+
+# Storage
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# Sandbox / OS
+nix = { version = "0.29", features = ["fs", "process", "signal", "user"] }
+
+# Internal
+synapse-common = { path = "crates/synapse-common" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

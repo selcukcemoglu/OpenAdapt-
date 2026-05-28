@@ -1,0 +1,66 @@
+# Synapse OS — task runner
+# Run `just` to list available recipes.
+
+default:
+    @just --list
+
+# ---- build ---------------------------------------------------------------
+
+# Generate protobuf bindings (Rust + Python) from proto/.
+proto:
+    cd proto && buf generate
+
+# Build all Rust crates in the workspace (release-fast: cargo check by default).
+build-rust:
+    cargo check --workspace --all-targets
+
+# Build (compile) all Rust crates.
+build-rust-full:
+    cargo build --workspace
+
+# Install Python services in editable mode.
+build-python:
+    pip install -e services/miner
+    pip install -e services/synthesizer
+
+# Full build: protos + Rust check + Python editable installs.
+build: proto build-rust build-python
+
+# ---- test ----------------------------------------------------------------
+
+test-rust:
+    cargo test --workspace
+
+test-python:
+    pytest services/
+
+test-policy:
+    opa test policy/
+
+test: test-rust test-python test-policy
+
+# ---- format / lint -------------------------------------------------------
+
+fmt:
+    cargo fmt --all
+    ruff format services/
+
+lint:
+    cargo clippy --workspace --all-targets -- -D warnings
+    ruff check services/
+
+# ---- image / demo --------------------------------------------------------
+
+# Build a bootable NixOS ISO containing the Synapse OS profile.
+image:
+    nix build .#nixosConfigurations.synapse-iso.config.system.build.isoImage
+
+# Run the invoice-filing MVP demo end-to-end.
+demo:
+    @echo "MVP demo harness not yet implemented — see tools/synthetic-activity."
+
+# ---- housekeeping --------------------------------------------------------
+
+clean:
+    cargo clean
+    rm -rf services/*/build services/*/dist services/*/*.egg-info

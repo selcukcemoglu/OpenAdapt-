@@ -1,0 +1,16 @@
+[package]
+name = "store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Behavioral store: encrypted SQLite (WAL) + sqlite-vec + a graph schema (LadybugDB upgrade path)."
+
+[dependencies]
+synapse-common = { workspace = true }
+rusqlite = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+anyhow = { workspace = true }
+
+[lib]
+path = "src/lib.rs"

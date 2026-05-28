@@ -1,0 +1,17 @@
+[package]
+name = "enricher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Resolves PIDs to apps, paths to categories, and runs DLP redaction before storage."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+
+[[bin]]
+name = "synapse-enricher"
+path = "src/main.rs"

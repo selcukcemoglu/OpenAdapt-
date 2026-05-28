@@ -1,0 +1,13 @@
+[package]
+name = "compositor-tap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Wayland compositor instrumentation for window/focus events (Phase 1)."
+
+[dependencies]
+synapse-common = { workspace = true }
+tracing = { workspace = true }
+
+[lib]
+path = "src/lib.rs"

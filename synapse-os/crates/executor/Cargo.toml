@@ -1,0 +1,18 @@
+[package]
+name = "executor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sandbox launcher: gVisor for risky agents, bubblewrap+seccomp for trivial ones. Enforces cgroup budgets and scope."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+nix = { workspace = true }
+
+[[bin]]
+name = "synapse-executor"
+path = "src/main.rs"

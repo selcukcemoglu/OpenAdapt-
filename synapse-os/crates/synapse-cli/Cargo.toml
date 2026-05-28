@@ -1,0 +1,18 @@
+[package]
+name = "synapse-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "synapsectl — admin/debug CLI: inspect the live event stream, registry, approvals, and execution log."
+
+[dependencies]
+synapse-common = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+
+[[bin]]
+name = "synapsectl"
+path = "src/main.rs"
